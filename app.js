@@ -336,6 +336,54 @@ function renderTop() {
 // TRACK PLAYBACK
 // ==========================================
 
+
+let currentPlaybackTimer = null;
+let currentAudioTrackId = null;
+let currentPlaybackButton = null;
+
+function setPlayButton(btn, playing) {
+  if (!btn) return;
+
+  if (playing) {
+    btn.innerHTML =
+      '<svg viewBox="0 0 24 24">' +
+      '<path d="M7 5h4v14H7zM15 5h4v14h-4z"/>' +
+      '</svg>';
+  } else {
+    btn.innerHTML =
+      '<svg viewBox="0 0 24 24">' +
+      '<path d="M8 5v14l11-7z"/>' +
+      '</svg>';
+  }
+}
+
+function stopCurrentPlayback() {
+  if (currentPlaybackTimer) {
+    clearInterval(currentPlaybackTimer);
+    currentPlaybackTimer = null;
+  }
+
+  if (currentAudio) {
+    currentAudio.pause();
+  }
+
+  setPlayButton(currentPlaybackButton, false);
+
+  if (currentPlaybackButton) {
+    const card = currentPlaybackButton.closest('.track-card');
+
+    if (card) {
+      card.querySelectorAll('.waveform span').forEach(span => {
+        span.classList.remove('played');
+      });
+    }
+  }
+
+  currentAudio = null;
+  currentAudioTrackId = null;
+  currentPlaybackButton = null;
+}
+
 function playTrack(id, btn) {
   const track = tracks.find(t => t.id === id);
 
@@ -346,56 +394,105 @@ function playTrack(id, btn) {
     return;
   }
 
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio = null;
-  }
+  // Повторное нажатие на тот же трек — пауза или продолжение.
+  if (currentAudio && currentAudioTrackId === id) {
 
-  const audio = new Audio(track.audioUrl);
-  currentAudio = audio;
+    if (!currentAudio.paused) {
+      currentAudio.pause();
 
-  const card = btn.closest('.track-card');
-  const spans = card
-    ? card.querySelectorAll('.waveform span')
-    : [];
+      if (currentPlaybackTimer) {
+        clearInterval(currentPlaybackTimer);
+        currentPlaybackTimer = null;
+      }
 
-  let timer = null;
-
-  audio.play()
-    .then(() => {
-      showToast('Играет: ' + track.title);
-    })
-    .catch(() => {
-      showToast('Не удалось воспроизвести', true);
-    });
-
-  timer = setInterval(() => {
-    if (audio.paused || audio.ended) {
-      clearInterval(timer);
+      setPlayButton(btn, false);
       return;
     }
 
-    const total = audio.duration || track.duration || 1;
-    const ratio = Math.min(1, audio.currentTime / total);
-    const count = Math.floor(ratio * spans.length);
+    currentAudio.play()
+      .then(() => {
+        setPlayButton(btn, true);
+        startWaveAnimation(currentAudio, btn);
+      })
+      .catch(() => {
+        showToast('Не удалось продолжить воспроизведение', true);
+      });
 
-    spans.forEach((span, i) => {
-      span.classList.toggle('played', i < count);
-    });
-  }, 100);
-
-  function cleanup() {
-    clearInterval(timer);
-    spans.forEach(span => span.classList.remove('played'));
-
-    if (currentAudio === audio) {
-      currentAudio = null;
-    }
+    return;
   }
 
-  audio.addEventListener('ended', cleanup);
-  audio.addEventListener('error', cleanup);
+  // Останавливаем предыдущий трек.
+  stopCurrentPlayback();
+
+  const audio = new Audio(track.audioUrl);
+
+  currentAudio = audio;
+  currentAudioTrackId = id;
+  currentPlaybackButton = btn;
+
+  audio.play()
+    .then(() => {
+      setPlayButton(btn, true);
+      startWaveAnimation(audio, btn);
+    })
+    .catch(() => {
+      if (currentAudio === audio) {
+        stopCurrentPlayback();
+      }
+
+      showToast('Не удалось воспроизвести трек', true);
+    });
+
+  audio.addEventListener('ended', () => {
+    if (currentAudio === audio) {
+      stopCurrentPlayback();
+    }
+  });
+
+  audio.addEventListener('error', () => {
+    if (currentAudio === audio) {
+      stopCurrentPlayback();
+      showToast('Ошибка воспроизведения', true);
+    }
+  });
 }
+
+function startWaveAnimation(audio, btn) {
+  if (currentPlaybackTimer) {
+    clearInterval(currentPlaybackTimer);
+  }
+
+  const card = btn.closest('.track-card');
+
+  if (!card) return;
+
+  const spans = card.querySelectorAll('.waveform span');
+
+  currentPlaybackTimer = setInterval(() => {
+    if (audio.paused || audio.ended) {
+      clearInterval(currentPlaybackTimer);
+      currentPlaybackTimer = null;
+      return;
+    }
+
+    const duration = audio.duration || 1;
+
+    const progress = Math.min(
+      1,
+      audio.currentTime / duration
+    );
+
+    const playedCount = Math.floor(
+      progress * spans.length
+    );
+
+    spans.forEach((span, i) => {
+      span.classList.toggle('played', i < playedCount);
+    });
+
+  }, 100);
+}
+
 
 // ==========================================
 // RATING
