@@ -18,8 +18,6 @@
     display: flex; flex-direction: column; height: 100vh;
     position: relative;
   }
-
-  /* === ХЕДЕР === */
   .header {
     padding: 14px 16px 10px;
     display: flex; align-items: center; justify-content: space-between;
@@ -32,20 +30,14 @@
     padding: 4px 10px; border-radius: 8px;
     font-size: 12px; font-weight: 700;
   }
-
-  /* === КОНТЕНТ === */
   .content { flex: 1; overflow-y: auto; padding: 0 14px 90px; }
   .content::-webkit-scrollbar { display: none; }
   .screen { display: none; }
   .screen.active { display: block; }
 
-  /* === КАРТОЧКА ТРЕКА === */
   .track-card {
-    background: #16161d;
-    border-radius: 18px;
-    padding: 14px;
-    margin-bottom: 12px;
-    border: 1px solid #1f1f28;
+    background: #16161d; border-radius: 18px; padding: 14px;
+    margin-bottom: 12px; border: 1px solid #1f1f28;
   }
   .track-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
   .avatar {
@@ -61,55 +53,36 @@
   .track-artist { font-size: 13px; font-weight: 600; }
   .track-title { font-size: 11px; color: #8a8a95; margin-top: 2px; }
 
-  /* === ПЛЕЕР === */
   .player { display: flex; align-items: center; gap: 10px; }
   .play-btn {
     width: 44px; height: 44px; border-radius: 50%;
-    background: #7c4dff;
-    display: flex; align-items: center; justify-content: center;
+    background: #7c4dff; display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; cursor: pointer;
-    box-shadow: 0 4px 14px rgba(124,77,255,.4);
-    transition: transform .1s;
+    box-shadow: 0 4px 14px rgba(124,77,255,.4); transition: transform .1s;
   }
   .play-btn:active { transform: scale(.92); }
   .play-btn svg { width: 18px; height: 18px; fill: #fff; margin-left: 2px; }
-  .waveform {
-    flex: 1; height: 32px;
-    display: flex; align-items: center; gap: 2px;
-  }
+  .waveform { flex: 1; height: 32px; display: flex; align-items: center; gap: 2px; }
   .waveform span {
-    flex: 1; background: #2a2a35;
-    border-radius: 2px; min-height: 4px;
+    flex: 1; background: #2a2a35; border-radius: 2px; min-height: 4px;
     transition: background .1s;
   }
   .waveform span.played { background: #7c4dff; }
 
-  /* === КНОПКИ ОЦЕНКИ === */
   .rate-row { display: flex; gap: 8px; margin-top: 12px; }
   .rate-btn {
-    flex: 1; padding: 10px;
-    border-radius: 12px; border: none;
-    font-size: 13px; font-weight: 700;
-    cursor: pointer;
-    transition: transform .15s;
+    flex: 1; padding: 10px; border-radius: 12px; border: none;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: transform .15s;
   }
   .rate-btn:active { transform: scale(.96); }
   .rate-up { background: rgba(0,200,120,.12); color: #00c878; }
   .rate-down { background: rgba(255,80,80,.12); color: #ff5050; }
 
-  /* === ЗАГРУЗКА === */
   .upload-box { padding: 10px 0; }
   .dropzone {
-    display: block;
-    border: 2px dashed #2a2a35;
-    border-radius: 18px;
-    padding: 32px 20px;
-    text-align: center;
-    background: #16161d;
-    margin-bottom: 16px;
-    cursor: pointer;
-    transition: border-color .2s;
-    position: relative;
+    display: block; border: 2px dashed #2a2a35; border-radius: 18px;
+    padding: 32px 20px; text-align: center; background: #16161d;
+    margin-bottom: 16px; cursor: pointer; transition: border-color .2s; position: relative;
   }
   .dropzone:hover { border-color: #7c4dff; }
   .dropzone.dragover { border-color: #7c4dff; background: #1c1c28; }
@@ -119,8 +92,7 @@
 
   .file-info {
     background: #16161d; border-radius: 14px; padding: 12px;
-    margin-bottom: 14px; display: none;
-    border: 1px solid #1f1f28;
+    margin-bottom: 14px; display: none; border: 1px solid #1f1f28;
   }
   .file-info.show { display: block; }
   .file-info-row { display: flex; align-items: center; gap: 10px; }
@@ -138,14 +110,11 @@
     font-size: 11px; font-weight: 700; cursor: pointer;
   }
 
-  /* === ТРИММЕР === */
   .trimmer {
     background: #16161d; border-radius: 16px; padding: 14px;
-    margin-bottom: 14px; display: none;
-    border: 1px solid #1f1f28;
+    margin-bottom: 14px; display: none; border: 1px solid #1f1f28;
   }
   .trimmer.show { display: block; }
-
   .trimmer-title {
     font-size: 12px; font-weight: 700; color: #fff;
     margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
@@ -154,118 +123,80 @@
     font-size: 11px; color: #7c4dff; font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-
   .wave-preview {
-    height: 60px;
-    display: flex; align-items: center; gap: 1px;
-    background: #0f0f14; border-radius: 10px;
-    padding: 0 6px; margin-bottom: 14px;
-    overflow: hidden;
-    position: relative;
+    height: 60px; display: flex; align-items: center; gap: 1px;
+    background: #0f0f14; border-radius: 10px; padding: 0 6px;
+    margin-bottom: 14px; overflow: hidden; position: relative;
   }
   .wave-preview span {
-    flex: 1; background: #2a2a35; border-radius: 1px;
-    min-height: 3px;
+    flex: 1; background: #2a2a35; border-radius: 1px; min-height: 3px;
     transition: background .1s;
   }
   .wave-preview span.in-range { background: #7c4dff; }
 
-  .range-row {
-    position: relative;
-    height: 36px;
-    margin: 4px 0 8px;
-  }
+  .range-row { position: relative; height: 36px; margin: 4px 0 8px; }
   .range-track {
     position: absolute; top: 14px; left: 0; right: 0;
     height: 8px; background: #2a2a35; border-radius: 4px;
   }
   .range-fill {
-    position: absolute; top: 14px;
-    height: 8px;
+    position: absolute; top: 14px; height: 8px;
     background: linear-gradient(90deg, #7c4dff, #ff4d8f);
-    border-radius: 4px;
-    pointer-events: none;
+    border-radius: 4px; pointer-events: none;
   }
   .range-input {
-    position: absolute; top: 0; left: 0;
-    width: 100%; height: 36px;
-    -webkit-appearance: none;
-    appearance: none;
-    background: transparent;
-    pointer-events: none;
+    position: absolute; top: 0; left: 0; width: 100%; height: 36px;
+    -webkit-appearance: none; appearance: none;
+    background: transparent; pointer-events: none;
   }
   .range-input::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 22px; height: 22px;
-    border-radius: 50%;
-    background: #fff;
-    border: 3px solid #7c4dff;
-    cursor: pointer;
-    pointer-events: auto;
+    -webkit-appearance: none; appearance: none;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; border: 3px solid #7c4dff;
+    cursor: pointer; pointer-events: auto;
     box-shadow: 0 2px 8px rgba(0,0,0,.4);
   }
   .range-input::-moz-range-thumb {
-    width: 22px; height: 22px;
-    border-radius: 50%;
-    background: #fff;
-    border: 3px solid #7c4dff;
-    cursor: pointer;
-    pointer-events: auto;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; border: 3px solid #7c4dff;
+    cursor: pointer; pointer-events: auto;
     box-shadow: 0 2px 8px rgba(0,0,0,.4);
   }
-
   .range-labels {
     display: flex; justify-content: space-between;
     font-size: 10px; color: #6c6c78;
-    font-variant-numeric: tabular-nums;
-    margin-bottom: 12px;
+    font-variant-numeric: tabular-nums; margin-bottom: 12px;
   }
-
-  .trim-actions {
-    display: flex; gap: 8px;
-  }
+  .trim-actions { display: flex; gap: 8px; }
   .trim-btn {
-    flex: 1; padding: 10px;
-    border-radius: 11px; border: none;
-    font-size: 12px; font-weight: 700;
-    cursor: pointer;
+    flex: 1; padding: 10px; border-radius: 11px; border: none;
+    font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  .trim-play {
-    background: #2a2a35; color: #fff;
-  }
+  .trim-play { background: #2a2a35; color: #fff; }
   .trim-play.playing { background: #7c4dff; }
-  .trim-apply {
-    background: linear-gradient(135deg, #7c4dff, #ff4d8f); color: #fff;
-  }
+  .trim-apply { background: linear-gradient(135deg, #7c4dff, #ff4d8f); color: #fff; }
 
   .field { margin-bottom: 14px; }
   .field label { display: block; font-size: 12px; color: #8a8a95; margin-bottom: 6px; font-weight: 600; }
   .field input {
-    width: 100%; padding: 12px 14px;
-    border-radius: 12px; border: 1px solid #2a2a35;
-    background: #16161d; color: #fff;
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid #2a2a35; background: #16161d; color: #fff;
     font-size: 14px; font-family: inherit;
   }
   .field input:focus { outline: none; border-color: #7c4dff; }
 
   .primary-btn {
-    width: 100%; padding: 16px;
-    border-radius: 14px; border: none;
+    width: 100%; padding: 16px; border-radius: 14px; border: none;
     background: linear-gradient(135deg, #7c4dff, #ff4d8f);
-    color: #fff; font-size: 15px; font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 8px 24px rgba(124,77,255,.35);
-    transition: opacity .2s;
+    color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(124,77,255,.35); transition: opacity .2s;
   }
   .primary-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
   .primary-btn:active:not(:disabled) { transform: scale(.98); }
 
-  /* === РЕЙТИНГ === */
   .lb-row {
-    display: flex; align-items: center; gap: 12px;
-    padding: 12px; background: #16161d;
-    border-radius: 14px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    background: #16161d; border-radius: 14px; margin-bottom: 8px;
   }
   .lb-rank { width: 24px; text-align: center; font-size: 16px; font-weight: 800; color: #6c6c78; }
   .lb-rank.gold { color: #ffd700; }
@@ -282,12 +213,10 @@
   .lb-track { font-size: 11px; color: #6c6c78; }
   .lb-score { font-size: 15px; font-weight: 700; color: #00c878; }
 
-  /* === БАТТЛ === */
   .battle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
   .battle-card {
     background: #16161d; border-radius: 18px; padding: 16px;
-    text-align: center; border: 2px solid transparent;
-    cursor: pointer;
+    text-align: center; border: 2px solid transparent; cursor: pointer;
   }
   .battle-card.left { border-color: #7c4dff; }
   .battle-card.right { border-color: #ff4d8f; }
@@ -307,30 +236,25 @@
   .battle-card.left .battle-vote { background: #7c4dff; color: #fff; }
   .battle-card.right .battle-vote { background: #ff4d8f; color: #fff; }
   .battle-vs {
-    text-align: center; color: #6c6c78; font-size: 12px; font-weight: 800;
-    margin: 8px 0;
+    text-align: center; color: #6c6c78; font-size: 12px; font-weight: 800; margin: 8px 0;
   }
 
-  /* === НИЖНЕЕ МЕНЮ === */
   .nav {
     position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
     width: 100%; max-width: 480px;
     display: flex; justify-content: space-around;
     padding: 8px 0 20px;
     background: linear-gradient(to top, #0f0f14 70%, transparent);
-    border-top: 1px solid #1a1a22;
-    z-index: 10;
+    border-top: 1px solid #1a1a22; z-index: 10;
   }
   .nav-item {
     display: flex; flex-direction: column; align-items: center; gap: 3px;
     font-size: 10px; color: #6c6c78; cursor: pointer;
-    padding: 4px 14px;
-    background: none; border: none;
+    padding: 4px 14px; background: none; border: none;
   }
   .nav-item.active { color: #7c4dff; }
   .nav-item svg { width: 22px; height: 22px; fill: currentColor; }
 
-  /* === ТОСТ === */
   .toast {
     position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
     background: #7c4dff; color: #fff;
@@ -338,8 +262,7 @@
     font-size: 13px; font-weight: 600;
     opacity: 0; transition: opacity .3s;
     pointer-events: none; z-index: 100;
-    max-width: 90%;
-    text-align: center;
+    max-width: 90%; text-align: center;
   }
   .toast.show { opacity: 1; }
   .toast.error { background: #ff4d4d; }
@@ -354,17 +277,12 @@
   </div>
 
   <div class="content">
-
-    <!-- ЭКРАН: ЛЕНТА -->
     <div class="screen active" id="screen-feed">
       <div id="feedList"></div>
     </div>
 
-    <!-- ЭКРАН: ЗАГРУЗКА -->
     <div class="screen" id="screen-upload">
       <div class="upload-box">
-
-        <!-- DROPZONE -->
         <label class="dropzone" id="dropzone" for="fileInput">
           <div class="dropzone-icon">🎵</div>
           <div class="dropzone-title">Выбрать аудиофайл</div>
@@ -372,7 +290,6 @@
           <input type="file" id="fileInput" accept="audio/*, .mp3, .wav, .ogg, .m4a" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         </label>
 
-        <!-- ИНФО О ФАЙЛЕ -->
         <div class="file-info" id="fileInfo">
           <div class="file-info-row">
             <div class="file-icon">🎧</div>
@@ -384,27 +301,22 @@
           </div>
         </div>
 
-        <!-- ТРИММЕР -->
         <div class="trimmer" id="trimmer">
           <div class="trimmer-title">
             <span>Выбери фрагмент (до 15 сек)</span>
             <span class="trimmer-range" id="trimRange">0:00 – 0:15</span>
           </div>
-
           <div class="wave-preview" id="wavePreview"></div>
-
           <div class="range-row">
             <div class="range-track"></div>
             <div class="range-fill" id="rangeFill"></div>
-            <input type="range" class="range-input" id="rangeStart" min="0" max="100" value="0" step="0.1">
-            <input type="range" class="range-input" id="rangeEnd" min="0" max="100" value="100" step="0.1">
+            <input type="range" class="range-input" id="rangeStart" min="0" max="1000" value="0" step="1">
+            <input type="range" class="range-input" id="rangeEnd" min="0" max="1000" value="1000" step="1">
           </div>
-
           <div class="range-labels">
             <span id="startLabel">0:00</span>
             <span id="endLabel">0:15</span>
           </div>
-
           <div class="trim-actions">
             <button class="trim-btn trim-play" id="trimPlayBtn" onclick="toggleTrimPlay()">▶ Слушать</button>
             <button class="trim-btn trim-apply" onclick="applyTrim()">✓ Вырезать</button>
@@ -415,7 +327,6 @@
           <label>Название трека</label>
           <input type="text" id="trackTitle" placeholder="Например: Midnight Loop" maxlength="40">
         </div>
-
         <div class="field">
           <label>Имя автора</label>
           <input type="text" id="trackArtist" placeholder="Твой ник" maxlength="30">
@@ -427,12 +338,10 @@
       </div>
     </div>
 
-    <!-- ЭКРАН: РЕЙТИНГ -->
     <div class="screen" id="screen-top">
       <div id="topList"></div>
     </div>
 
-    <!-- ЭКРАН: БАТТЛ -->
     <div class="screen" id="screen-battle">
       <div class="battle-vs">КТО КРУЧЕ?</div>
       <div class="battle-grid">
@@ -450,10 +359,8 @@
         </div>
       </div>
     </div>
-
   </div>
 
-  <!-- НИЖНЕЕ МЕНЮ -->
   <div class="nav">
     <button class="nav-item active" onclick="switchScreen('feed', this)">
       <svg viewBox="0 0 24 24"><path d="M3 13h2v7H3zm4-6h2v13H7zm4-4h2v17h-2zm4 6h2v11h-2zm4-3h2v14h-2z"/></svg>
@@ -476,268 +383,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script>
-  const tg = window.Telegram.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
-
-  // ===== ДЕМО-ТРЕКИ =====
-  const defaultTracks = [
-    { id: 'd1', artist: 'Alex M.', title: 'Midnight Loop', duration: 14, score: 9.4, avatar: '' },
-    { id: 'd2', artist: 'Kira.Sound', title: 'Bass Drop', duration: 15, score: 8.8, avatar: 'green' },
-    { id: 'd3', artist: 'Mono', title: 'Lo-fi Rain', duration: 12, score: 8.5, avatar: 'orange' }
-  ];
-
-  let tracks = loadTracks();
-
-  // Триммер
-  let currentFile = null;
-  let currentAudioUrl = null;
-  let currentDuration = 0;
-  let trimmedBlob = null;
-  let trimmedDuration = 0;
-  let trimAudio = null;
-  let trimPlaybackTimer = null;
-  let trimStart = 0;
-  let trimEnd = 15;
-  let maxEnd = 15; // вычисляется после загрузки файла
-
-  // ===== LOCALSTORAGE =====
-  function loadTracks() {
-    try {
-      const saved = localStorage.getItem('sv_tracks');
-      if (saved) return JSON.parse(saved);
-    } catch(e) {}
-    return [...defaultTracks];
-  }
-
-  function saveTracks() {
-    try {
-      const toSave = tracks.map(t => {
-        const copy = { ...t };
-        if (copy.id.startsWith('u_')) delete copy.audioUrl;
-        return copy;
-      });
-      localStorage.setItem('sv_tracks', JSON.stringify(toSave));
-    } catch(e) {}
-  }
-
-  // ===== ФОРМАТ ВРЕМЕНИ =====
-  function fmt(sec) {
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${m}:${s.toString().padStart(2, '0')}`;
-  }
-
-  // ===== ОТРИСОВКА ЛЕНТЫ =====
-  function renderFeed() {
-    const list = document.getElementById('feedList');
-    list.innerHTML = '';
-
-    const all = [...tracks].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-    all.forEach(t => {
-      const card = document.createElement('div');
-      card.className = 'track-card';
-
-      const avatarClass = t.avatar ? `avatar ${t.avatar}` : 'avatar';
-      const initial = (t.artist || 'A').trim().charAt(0).toUpperCase();
-
-      card.innerHTML = `
-        <div class="track-top">
-          <div class="${avatarClass}">${initial}</div>
-          <div class="track-meta">
-            <div class="track-artist">${escapeHtml(t.artist || 'Без имени')}</div>
-            <div class="track-title">${escapeHtml(t.title || 'Без названия')} · ${t.duration} сек</div>
-          </div>
-        </div>
-        <div class="player">
-          <div class="play-btn" onclick="playTrack('${t.id}', this)">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          </div>
-          <div class="waveform">
-            ${Array.from({length:16}).map((_,i)=>`<span style="height:${20+Math.random()*70}%"></span>`).join('')}
-          </div>
-        </div>
-        <div class="rate-row">
-          <button class="rate-btn rate-up" onclick="rateTrack('${t.id}', true)">🔥 ${t.score.toFixed(1)}</button>
-          <button class="rate-btn rate-down" onclick="rateTrack('${t.id}', false)">💤 ${(10 - t.score).toFixed(1)}</button>
-        </div>
-      `;
-      list.appendChild(card);
-    });
-  }
-
-  // ===== ОТРИСОВКА ТОПА =====
-  function renderTop() {
-    const list = document.getElementById('topList');
-    list.innerHTML = '';
-    const sorted = [...tracks].sort((a, b) => b.score - a.score);
-
-    sorted.forEach((t, i) => {
-      const row = document.createElement('div');
-      row.className = 'lb-row';
-      const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
-      const initial = (t.artist || 'A').trim().charAt(0).toUpperCase();
-
-      row.innerHTML = `
-        <div class="lb-rank ${rankClass}">${i + 1}</div>
-        <div class="lb-avatar ${t.avatar || ''}">${initial}</div>
-        <div class="lb-info">
-          <div class="lb-name">${escapeHtml(t.artist || 'Без имени')}</div>
-          <div class="lb-track">${escapeHtml(t.title || 'Без названия')}</div>
-        </div>
-        <div class="lb-score">${t.score.toFixed(1)}</div>
-      `;
-      list.appendChild(row);
-    });
-  }
-
-  // ===== ВОСПРОИЗВЕДЕНИЕ ИЗ ЛЕНТЫ =====
-  let currentAudio = null;
-  function playTrack(id, btn) {
-    const t = tracks.find(x => x.id === id);
-    if (!t) return;
-
-    if (!t.audioUrl) {
-      showToast('Демо-трек: звук недоступен', true);
-      return;
-    }
-
-    if (currentAudio) {
-      currentAudio.pause();
-      currentAudio = null;
-    }
-
-    const audio = new Audio(t.audioUrl);
-    currentAudio = audio;
-
-    const card = btn.closest('.track-card');
-    const spans = card.querySelectorAll('.waveform span');
-
-    audio.play().then(() => {
-      showToast('Играет: ' + t.title);
-    }).catch(() => {
-      showToast('Не удалось воспроизвести', true);
-    });
-
-    // Анимация волны
-    const total = t.duration || audio.duration || 1;
-    let played = 0;
-    const timer = setInterval(() => {
-      if (audio.paused || audio.ended) {
-        clearInterval(timer);
-        return;
-      }
-      played = audio.currentTime;
-      const ratio = Math.min(1, played / total);
-      const count = Math.floor(ratio * spans.length);
-      spans.forEach((s, i) => s.classList.toggle('played', i < count));
-    }, 100);
-
-    audio.addEventListener('ended', () => {
-      clearInterval(timer);
-      spans.forEach(s => s.classList.remove('played'));
-      currentAudio = null;
-    });
-  }
-
-  // ===== ОЦЕНКА =====
-  function rateTrack(id, up) {
-    const t = tracks.find(x => x.id === id);
-    if (!t) return;
-    if (up) {
-      t.score = Math.min(10, t.score + 0.1);
-      showToast('🔥 +0.1 к рейтингу');
-    } else {
-      t.score = Math.max(0, t.score - 0.1);
-      showToast('💤 −0.1 к рейтингу');
-    }
-    saveTracks();
-    renderFeed();
-    renderTop();
-  }
-
-  // ===== ЗАГРУЗКА ФАЙЛА =====
-  const fileInput = document.getElementById('fileInput');
-  const dropzone = document.getElementById('dropzone');
-
-  fileInput.addEventListener('change', e => {
-    if (e.target.files.length) handleFile(e.target.files[0]);
-  });
-
-  // Drag & drop для ПК
-  dropzone.addEventListener('dragover', e => {
-    e.preventDefault();
-    dropzone.classList.add('dragover');
-  });
-  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-  dropzone.addEventListener('drop', e => {
-    e.preventDefault();
-    dropzone.classList.remove('dragover');
-    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-  });
-
-  function handleFile(file) {
-    if (!file.type.startsWith('audio/') && !/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)) {
-      showToast('Это не аудиофайл', true);
-      return;
-    }
-
-    if (trimAudio) {
-      trimAudio.pause();
-      trimAudio = null;
-    }
-
-    currentFile = file;
-    if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
-    currentAudioUrl = URL.createObjectURL(file);
-
-    const audio = new Audio();
-    audio.preload = 'metadata';
-    audio.src = currentAudioUrl;
-
-    audio.addEventListener('loadedmetadata', () => {
-      currentDuration = Math.round(audio.duration);
-      if (currentDuration < 1) {
-        showToast('Не удалось определить длительность', true);
-        return;
-      }
-
-      maxEnd = Math.min(15, currentDuration);
-      trimStart = 0;
-      trimEnd = Math.min(15, currentDuration);
-
-      // Показать инфо
-      document.getElementById('fileName').textContent = file.name;
-      document.getElementById('fileDuration').textContent =
-        `Длительность: ${fmt(currentDuration)} (${currentDuration} сек)`;
-      document.getElementById('fileInfo').classList.add('show');
-      document.getElementById('dropzone').style.display = 'none';
-
-      // Настроить триммер
-      setupTrimmer();
-      document.getElementById('trimmer').classList.add('show');
-      document.getElementById('publishBtn').disabled = true;
-    });
-
-    audio.addEventListener('error', () => {
-      showToast('Не удалось прочитать файл', true);
-    });
-  }
-
-  // ===== ТРИММЕР =====
-  function setupTrimmer() {
-    // Генерируем визуальную волну
-    const wave = document.getElementById('wavePreview');
-    wave.innerHTML = '';
-    for (let i = 0; i < 60; i++) {
-      const span = document.createElement('span');
-      span.style.height = `${15 + Math.random() * 75}%`;
-      wave.appendChild(span);
-    }
-
-    const rangeStart = document.getElementById('rangeStart');
-    const rangeEnd = document.getElementById('rangeEnd');
-
-    // Диапазон в процентах всей длительности
-    const max
+<script src="app.js"></script>
+</body>
+</html>
