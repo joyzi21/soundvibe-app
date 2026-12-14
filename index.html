@@ -100,6 +100,7 @@
   /* === ЗАГРУЗКА === */
   .upload-box { padding: 10px 0; }
   .dropzone {
+    display: block;
     border: 2px dashed #2a2a35;
     border-radius: 18px;
     padding: 32px 20px;
@@ -108,6 +109,7 @@
     margin-bottom: 16px;
     cursor: pointer;
     transition: border-color .2s;
+    position: relative;
   }
   .dropzone:hover { border-color: #7c4dff; }
   .dropzone.dragover { border-color: #7c4dff; background: #1c1c28; }
@@ -134,6 +136,107 @@
     background: rgba(255,80,80,.12); color: #ff5050;
     border: none; padding: 6px 10px; border-radius: 8px;
     font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+
+  /* === ТРИММЕР === */
+  .trimmer {
+    background: #16161d; border-radius: 16px; padding: 14px;
+    margin-bottom: 14px; display: none;
+    border: 1px solid #1f1f28;
+  }
+  .trimmer.show { display: block; }
+
+  .trimmer-title {
+    font-size: 12px; font-weight: 700; color: #fff;
+    margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .trimmer-range {
+    font-size: 11px; color: #7c4dff; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wave-preview {
+    height: 60px;
+    display: flex; align-items: center; gap: 1px;
+    background: #0f0f14; border-radius: 10px;
+    padding: 0 6px; margin-bottom: 14px;
+    overflow: hidden;
+    position: relative;
+  }
+  .wave-preview span {
+    flex: 1; background: #2a2a35; border-radius: 1px;
+    min-height: 3px;
+    transition: background .1s;
+  }
+  .wave-preview span.in-range { background: #7c4dff; }
+
+  .range-row {
+    position: relative;
+    height: 36px;
+    margin: 4px 0 8px;
+  }
+  .range-track {
+    position: absolute; top: 14px; left: 0; right: 0;
+    height: 8px; background: #2a2a35; border-radius: 4px;
+  }
+  .range-fill {
+    position: absolute; top: 14px;
+    height: 8px;
+    background: linear-gradient(90deg, #7c4dff, #ff4d8f);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .range-input {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 36px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    pointer-events: none;
+  }
+  .range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #7c4dff;
+    cursor: pointer;
+    pointer-events: auto;
+    box-shadow: 0 2px 8px rgba(0,0,0,.4);
+  }
+  .range-input::-moz-range-thumb {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #7c4dff;
+    cursor: pointer;
+    pointer-events: auto;
+    box-shadow: 0 2px 8px rgba(0,0,0,.4);
+  }
+
+  .range-labels {
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: #6c6c78;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 12px;
+  }
+
+  .trim-actions {
+    display: flex; gap: 8px;
+  }
+  .trim-btn {
+    flex: 1; padding: 10px;
+    border-radius: 11px; border: none;
+    font-size: 12px; font-weight: 700;
+    cursor: pointer;
+  }
+  .trim-play {
+    background: #2a2a35; color: #fff;
+  }
+  .trim-play.playing { background: #7c4dff; }
+  .trim-apply {
+    background: linear-gradient(135deg, #7c4dff, #ff4d8f); color: #fff;
   }
 
   .field { margin-bottom: 14px; }
@@ -260,13 +363,16 @@
     <!-- ЭКРАН: ЗАГРУЗКА -->
     <div class="screen" id="screen-upload">
       <div class="upload-box">
-        <div class="dropzone" id="dropzone">
+
+        <!-- DROPZONE -->
+        <label class="dropzone" id="dropzone" for="fileInput">
           <div class="dropzone-icon">🎵</div>
           <div class="dropzone-title">Выбрать аудиофайл</div>
-          <div class="dropzone-sub">MP3, WAV, OGG · до 15 секунд</div>
-        </div>
-        <input type="file" id="fileInput" accept="audio/*" style="display:none">
+          <div class="dropzone-sub">MP3, WAV, OGG, M4A · любой длины</div>
+          <input type="file" id="fileInput" accept="audio/*, .mp3, .wav, .ogg, .m4a" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        </label>
 
+        <!-- ИНФО О ФАЙЛЕ -->
         <div class="file-info" id="fileInfo">
           <div class="file-info-row">
             <div class="file-icon">🎧</div>
@@ -275,6 +381,33 @@
               <div class="file-duration" id="fileDuration">—</div>
             </div>
             <button class="file-remove" onclick="removeFile()">✕</button>
+          </div>
+        </div>
+
+        <!-- ТРИММЕР -->
+        <div class="trimmer" id="trimmer">
+          <div class="trimmer-title">
+            <span>Выбери фрагмент (до 15 сек)</span>
+            <span class="trimmer-range" id="trimRange">0:00 – 0:15</span>
+          </div>
+
+          <div class="wave-preview" id="wavePreview"></div>
+
+          <div class="range-row">
+            <div class="range-track"></div>
+            <div class="range-fill" id="rangeFill"></div>
+            <input type="range" class="range-input" id="rangeStart" min="0" max="100" value="0" step="0.1">
+            <input type="range" class="range-input" id="rangeEnd" min="0" max="100" value="100" step="0.1">
+          </div>
+
+          <div class="range-labels">
+            <span id="startLabel">0:00</span>
+            <span id="endLabel">0:15</span>
+          </div>
+
+          <div class="trim-actions">
+            <button class="trim-btn trim-play" id="trimPlayBtn" onclick="toggleTrimPlay()">▶ Слушать</button>
+            <button class="trim-btn trim-apply" onclick="applyTrim()">✓ Вырезать</button>
           </div>
         </div>
 
@@ -355,8 +488,18 @@
   ];
 
   let tracks = loadTracks();
-  let selectedFile = null;
-  let selectedDuration = 0;
+
+  // Триммер
+  let currentFile = null;
+  let currentAudioUrl = null;
+  let currentDuration = 0;
+  let trimmedBlob = null;
+  let trimmedDuration = 0;
+  let trimAudio = null;
+  let trimPlaybackTimer = null;
+  let trimStart = 0;
+  let trimEnd = 15;
+  let maxEnd = 15; // вычисляется после загрузки файла
 
   // ===== LOCALSTORAGE =====
   function loadTracks() {
@@ -369,10 +512,20 @@
 
   function saveTracks() {
     try {
-      localStorage.setItem('sv_tracks', JSON.stringify(tracks));
-    } catch(e) {
-      console.warn('Не удалось сохранить в localStorage:', e);
-    }
+      const toSave = tracks.map(t => {
+        const copy = { ...t };
+        if (copy.id.startsWith('u_')) delete copy.audioUrl;
+        return copy;
+      });
+      localStorage.setItem('sv_tracks', JSON.stringify(toSave));
+    } catch(e) {}
+  }
+
+  // ===== ФОРМАТ ВРЕМЕНИ =====
+  function fmt(sec) {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
   }
 
   // ===== ОТРИСОВКА ЛЕНТЫ =====
@@ -439,7 +592,7 @@
     });
   }
 
-  // ===== ВОСПРОИЗВЕДЕНИЕ =====
+  // ===== ВОСПРОИЗВЕДЕНИЕ ИЗ ЛЕНТЫ =====
   let currentAudio = null;
   function playTrack(id, btn) {
     const t = tracks.find(x => x.id === id);
@@ -460,9 +613,6 @@
 
     const card = btn.closest('.track-card');
     const spans = card.querySelectorAll('.waveform span');
-    spans.forEach((s, i) => {
-      s.classList.toggle('played', i < 8);
-    });
 
     audio.play().then(() => {
       showToast('Играет: ' + t.title);
@@ -470,7 +620,22 @@
       showToast('Не удалось воспроизвести', true);
     });
 
+    // Анимация волны
+    const total = t.duration || audio.duration || 1;
+    let played = 0;
+    const timer = setInterval(() => {
+      if (audio.paused || audio.ended) {
+        clearInterval(timer);
+        return;
+      }
+      played = audio.currentTime;
+      const ratio = Math.min(1, played / total);
+      const count = Math.floor(ratio * spans.length);
+      spans.forEach((s, i) => s.classList.toggle('played', i < count));
+    }, 100);
+
     audio.addEventListener('ended', () => {
+      clearInterval(timer);
       spans.forEach(s => s.classList.remove('played'));
       currentAudio = null;
     });
@@ -493,10 +658,14 @@
   }
 
   // ===== ЗАГРУЗКА ФАЙЛА =====
-  const dropzone = document.getElementById('dropzone');
   const fileInput = document.getElementById('fileInput');
+  const dropzone = document.getElementById('dropzone');
 
-  dropzone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', e => {
+    if (e.target.files.length) handleFile(e.target.files[0]);
+  });
+
+  // Drag & drop для ПК
   dropzone.addEventListener('dragover', e => {
     e.preventDefault();
     dropzone.classList.add('dragover');
@@ -507,138 +676,68 @@
     dropzone.classList.remove('dragover');
     if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
   });
-  fileInput.addEventListener('change', e => {
-    if (e.target.files.length) handleFile(e.target.files[0]);
-  });
 
   function handleFile(file) {
-    if (!file.type.startsWith('audio/')) {
+    if (!file.type.startsWith('audio/') && !/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)) {
       showToast('Это не аудиофайл', true);
       return;
     }
 
-    const url = URL.createObjectURL(file);
+    if (trimAudio) {
+      trimAudio.pause();
+      trimAudio = null;
+    }
+
+    currentFile = file;
+    if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+    currentAudioUrl = URL.createObjectURL(file);
+
     const audio = new Audio();
-    audio.src = url;
+    audio.preload = 'metadata';
+    audio.src = currentAudioUrl;
 
     audio.addEventListener('loadedmetadata', () => {
-      const dur = Math.round(audio.duration);
-
-      if (dur > 15) {
-        showToast(`Файл ${dur} сек — нужно до 15 сек`, true);
-        URL.revokeObjectURL(url);
+      currentDuration = Math.round(audio.duration);
+      if (currentDuration < 1) {
+        showToast('Не удалось определить длительность', true);
         return;
       }
 
-      selectedFile = file;
-      selectedDuration = dur;
+      maxEnd = Math.min(15, currentDuration);
+      trimStart = 0;
+      trimEnd = Math.min(15, currentDuration);
+
+      // Показать инфо
       document.getElementById('fileName').textContent = file.name;
-      document.getElementById('fileDuration').textContent = `Длительность: ${dur} сек`;
+      document.getElementById('fileDuration').textContent =
+        `Длительность: ${fmt(currentDuration)} (${currentDuration} сек)`;
       document.getElementById('fileInfo').classList.add('show');
-      document.getElementById('publishBtn').disabled = false;
       document.getElementById('dropzone').style.display = 'none';
+
+      // Настроить триммер
+      setupTrimmer();
+      document.getElementById('trimmer').classList.add('show');
+      document.getElementById('publishBtn').disabled = true;
     });
 
     audio.addEventListener('error', () => {
       showToast('Не удалось прочитать файл', true);
-      URL.revokeObjectURL(url);
     });
   }
 
-  function removeFile() {
-    selectedFile = null;
-    selectedDuration = 0;
-    document.getElementById('fileInput').value = '';
-    document.getElementById('fileInfo').classList.remove('show');
-    document.getElementById('dropzone').style.display = 'block';
-    document.getElementById('publishBtn').disabled = true;
-  }
-
-  // ===== ПУБЛИКАЦИЯ =====
-  function publishTrack() {
-    if (!selectedFile) {
-      showToast('Сначала выбери файл', true);
-      return;
+  // ===== ТРИММЕР =====
+  function setupTrimmer() {
+    // Генерируем визуальную волну
+    const wave = document.getElementById('wavePreview');
+    wave.innerHTML = '';
+    for (let i = 0; i < 60; i++) {
+      const span = document.createElement('span');
+      span.style.height = `${15 + Math.random() * 75}%`;
+      wave.appendChild(span);
     }
 
-    const title = document.getElementById('trackTitle').value.trim() || 'Без названия';
-    const artist = document.getElementById('trackArtist').value.trim() || 'Аноним';
+    const rangeStart = document.getElementById('rangeStart');
+    const rangeEnd = document.getElementById('rangeEnd');
 
-    const id = 'u_' + Date.now();
-    const audioUrl = URL.createObjectURL(selectedFile);
-
-    const newTrack = {
-      id,
-      artist,
-      title,
-      duration: selectedDuration,
-      score: 5.0,
-      avatar: 'blue',
-      audioUrl,
-      createdAt: Date.now()
-    };
-
-    tracks.unshift(newTrack);
-
-    // Сохраняем метаданные (без blob URL — они не переживут перезагрузку)
-    const toSave = tracks.map(t => {
-      const copy = { ...t };
-      if (copy.id.startsWith('u_')) delete copy.audioUrl;
-      return copy;
-    });
-    try {
-      localStorage.setItem('sv_tracks', JSON.stringify(toSave));
-    } catch(e) {}
-
-    renderFeed();
-    renderTop();
-
-    showToast('Трек опубликован!');
-
-    removeFile();
-    document.getElementById('trackTitle').value = '';
-    document.getElementById('trackArtist').value = '';
-
-    switchScreen('feed', document.querySelector('.nav-item'));
-  }
-
-  // ===== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ =====
-  function switchScreen(name, btn) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById('screen-' + name).classList.add('active');
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-
-    if (tg && tg.HapticFeedback) {
-      tg.HapticFeedback.selectionChanged();
-    }
-  }
-
-  // ===== ТОСТ =====
-  let toastTimer;
-  function showToast(text, isError = false) {
-    const el = document.getElementById('toast');
-    el.textContent = text;
-    el.classList.toggle('error', isError);
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
-
-    if (tg && tg.HapticFeedback) {
-      tg.HapticFeedback.notificationOccurred(isError ? 'error' : 'success');
-    }
-  }
-
-  // ===== ЭСКЕЙП HTML =====
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, m => ({
-      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-    })[m]);
-  }
-
-  // ===== СТАРТ =====
-  renderFeed();
-  renderTop();
-</script>
-</body>
-</html>
+    // Диапазон в процентах всей длительности
+    const max
