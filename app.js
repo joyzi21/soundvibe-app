@@ -215,6 +215,10 @@ function escapeHtml(s) {
 // ==========================================
 
 const blindHeard = new Map();
+let uniqueListens={};try{uniqueListens=JSON.parse(localStorage.getItem('sv_unique_listens')||'{}')||{}}catch(e){}
+function listenCount(t){return Math.max(0,Number(t.listens)||0)+(uniqueListens[t.id]?1:0)}
+function recordListen(id){if(uniqueListens[id]||(blindHeard.get(id)||0)<5)return;uniqueListens[id]=true;try{localStorage.setItem('sv_unique_listens',JSON.stringify(uniqueListens))}catch(e){delete uniqueListens[id];return}renderTop();}
+
 const blindSkipped = new Set();
 let blindVotes = {};
 try { blindVotes = JSON.parse(localStorage.getItem('sv_blind_votes') || '{}') || {}; } catch(e) {}
@@ -294,7 +298,7 @@ function renderTop() {
           escapeHtml(t.artist || 'Без имени') +
         '</div>' +
         '<div class="lb-track">' +
-          escapeHtml(t.title || 'Без названия') +
+          escapeHtml(t.title || 'Без названия') + ' · '+listenCount(t)+' просл.' +
         '</div>' +
       '</div>' +
       '<div class="lb-score">' +
@@ -451,7 +455,7 @@ function startWaveAnimation(audio, btn) {
 
     const elapsed = audio.currentTime - previousTime;
     previousTime = audio.currentTime;
-    if(elapsed>0 && elapsed<0.6 && currentAudioTrackId){blindHeard.set(currentAudioTrackId,(blindHeard.get(currentAudioTrackId)||0)+elapsed);if(card.blindRefresh)card.blindRefresh();}
+    if(elapsed>0 && elapsed<0.6 && currentAudioTrackId){blindHeard.set(currentAudioTrackId,(blindHeard.get(currentAudioTrackId)||0)+elapsed);if(card.blindRefresh)card.blindRefresh();recordListen(currentAudioTrackId);}
     const duration = audio.duration || 1;
 
     const progress = Math.min(
