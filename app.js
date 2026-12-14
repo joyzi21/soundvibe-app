@@ -214,74 +214,47 @@ function escapeHtml(s) {
 // FEED
 // ==========================================
 
+const blindHeard = new Map();
+const blindSkipped = new Set();
+let blindVotes = {};
+try { blindVotes = JSON.parse(localStorage.getItem('sv_blind_votes') || '{}') || {}; } catch(e) {}
 function renderFeed() {
   const list = document.getElementById('feedList');
-
   if (!list) return;
-
-  list.innerHTML = '';
-
-  const all = [...tracks].sort(
-    (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
-  );
-
-  all.forEach(t => {
+  list.replaceChildren();
+  const intro = document.createElement('p');
+  intro.textContent = 'Оцени звук, а не имя. Слушай 5 секунд, чтобы открыть голосование.';
+  intro.style.cssText = 'color:#a7a3b2;font-size:13px;margin:0 0 16px;line-height:1.5';
+  list.append(intro);
+  const all = [...tracks].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).filter(t=>!blindSkipped.has(t.id));
+  for (const t of all) {
+    const own = String(t.id).startsWith('u_');
+    const voted = Object.prototype.hasOwnProperty.call(blindVotes,t.id);
+    const revealed = voted || own;
+    const demo = !t.audioUrl && !own;
     const card = document.createElement('div');
     card.className = 'track-card';
-
-    const avatarClass = t.avatar
-      ? 'avatar ' + t.avatar
-      : 'avatar';
-
-    const initial = (t.artist || 'A').trim()
-      .charAt(0).toUpperCase();
-
-    card.innerHTML =
-      '<div class="track-top">' +
-        '<div class="' + avatarClass + '">' +
-          escapeHtml(initial) +
-        '</div>' +
-        '<div class="track-meta">' +
-          '<div class="track-artist">' +
-            escapeHtml(t.artist || 'Без имени') +
-          '</div>' +
-          '<div class="track-title">' +
-            escapeHtml(t.title || 'Без названия') +
-            ' · ' + escapeHtml(t.duration) + ' сек' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="player">' +
-        '<div class="play-btn" onclick="playTrack(\'' +
-          escapeHtml(t.id) + '\', this)">' +
-          '<svg viewBox="0 0 24 24">' +
-            '<path d="M8 5v14l11-7z"/>' +
-          '</svg>' +
-        '</div>' +
-        '<div class="waveform">' +
-          Array.from({ length: 16 }).map((_, i) => {
-            const height = 20 + ((i * 37 + 19) % 70);
-            return '<span style="height:' + height + '%"></span>';
-          }).join('') +
-        '</div>' +
-      '</div>' +
-
-      '<div class="rate-row">' +
-        '<button class="rate-btn rate-up" onclick="rateTrack(\'' +
-          escapeHtml(t.id) + '\', true)">' +
-          '🔥 ' + Number(t.score).toFixed(1) +
-        '</button>' +
-        '<button class="rate-btn rate-down" onclick="rateTrack(\'' +
-          escapeHtml(t.id) + '\', false)">' +
-          '💤 ' + (10 - Number(t.score)).toFixed(1) +
-        '</button>' +
-      '</div>';
-
-    list.appendChild(card);
-  });
+    const needed = Math.min(5, Number(t.duration)||5);
+    const ready = (blindHeard.get(t.id)||0)>=needed-.05;
+    card.innerHTML = '<div class="track-top"><div class="avatar">'+(revealed?escapeHtml((t.artist||'?').charAt(0).toUpperCase()):'?')+'</div><div class="track-meta"><div class="track-artist">'+(revealed?escapeHtml(t.title):'Скрытый трек')+'</div><div class="track-title">'+(revealed?escapeHtml(t.artist):'Слепое прослушивание')+' · '+escapeHtml(t.duration)+' сек</div></div></div><div class="player"><button class="play-btn" aria-label="Воспроизвести" style="border:0"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><div class="waveform">'+Array.from({length:32},(_,i)=>'<span style="height:'+(20+(i*37+19)%70)+'%"></span>').join('')+'</div></div>';
+    const play = card.querySelector('.play-btn');
+    play.onclick=()=>playTrack(t.id,play);
+    const info=document.createElement('p');
+    info.style.cssText='font-size:12px;color:#b4afbf;margin-top:12px';
+    info.textContent=own?'Твой трек · голосование недоступно':voted?'Твой голос: '+(blindVotes[t.id]?'🔥 Цепляет':'💤 Не моё')+' · Локальная оценка: '+Number(t.score).toFixed(1)+'/10':demo?'Демо без аудио · голосование недоступно':ready?'Как тебе этот звук?':'Послушай ещё '+Math.ceil(Math.max(0,needed-(blindHeard.get(t.id)||0)))+' сек';
+    card.append(info);
+    const row=document.createElement('div');row.className='rate-row';
+    if(!revealed){
+      for(const up of [true,false]){
+        const btn=document.createElement('button');btn.className='rate-btn '+(up?'rate-up':'rate-down');btn.textContent=up?'🔥 Цепляет':'💤 Не моё';btn.style.cssText='flex:1;text-align:center;background:#30283e;padding:10px 4px';btn.disabled=!ready||demo;btn.style.opacity=btn.disabled?'.4':'1';btn.onclick=()=>rateTrack(t.id,up);row.append(btn);
+      }
+    }
+    const skip=document.createElement('button');skip.className='rate-btn';skip.textContent='Пропустить →';skip.style.cssText='flex:1;text-align:center';skip.onclick=()=>{if(currentAudioTrackId===t.id)stopCurrentPlayback();blindSkipped.add(t.id);renderFeed();};row.append(skip);card.append(row);list.append(card);
+    card.blindRefresh=()=>{if(revealed||demo)return;const left=Math.max(0,needed-(blindHeard.get(t.id)||0));info.textContent=left<=.05?'Как тебе этот звук?':'Послушай ещё '+Math.ceil(left)+' сек';row.querySelectorAll('.rate-up,.rate-down').forEach(btn=>{btn.disabled=left>.05;btn.style.opacity=btn.disabled?'.4':'1';});};
+  }
+  if(blindSkipped.size){const reset=document.createElement('button');reset.className='primary-btn';reset.textContent='Вернуть пропущенные';reset.onclick=()=>{blindSkipped.clear();renderFeed();};list.append(reset);}
 }
-
+ 
 // ==========================================
 // TOP
 // ==========================================
@@ -293,7 +266,7 @@ function renderTop() {
 
   list.innerHTML = '';
 
-  const sorted = [...tracks].sort(
+  const sorted = tracks.filter(t => String(t.id).startsWith('u_') || Object.prototype.hasOwnProperty.call(blindVotes,t.id)).sort(
     (a, b) => b.score - a.score
   );
 
@@ -467,6 +440,7 @@ function startWaveAnimation(audio, btn) {
   if (!card) return;
 
   const spans = card.querySelectorAll('.waveform span');
+  let previousTime = audio.currentTime;
 
   currentPlaybackTimer = setInterval(() => {
     if (audio.paused || audio.ended) {
@@ -475,6 +449,9 @@ function startWaveAnimation(audio, btn) {
       return;
     }
 
+    const elapsed = audio.currentTime - previousTime;
+    previousTime = audio.currentTime;
+    if(elapsed>0 && elapsed<0.6 && currentAudioTrackId){blindHeard.set(currentAudioTrackId,(blindHeard.get(currentAudioTrackId)||0)+elapsed);if(card.blindRefresh)card.blindRefresh();}
     const duration = audio.duration || 1;
 
     const progress = Math.min(
@@ -499,23 +476,13 @@ function startWaveAnimation(audio, btn) {
 // ==========================================
 
 function rateTrack(id, up) {
-  const track = tracks.find(t => t.id === id);
-
-  if (!track) return;
-
-  if (up) {
-    track.score = Math.min(10, track.score + 0.1);
-    showToast('🔥 +0.1');
-  } else {
-    track.score = Math.max(0, track.score - 0.1);
-    showToast('💤 −0.1');
-  }
-
-  track.score = Math.round(track.score * 10) / 10;
-
-  saveTracks();
-  renderFeed();
-  renderTop();
+  const track=tracks.find(t=>t.id===id);
+  if(!track||String(id).startsWith('u_')||!track.audioUrl||Object.prototype.hasOwnProperty.call(blindVotes,id))return;
+  if((blindHeard.get(id)||0)<Math.min(5,Number(track.duration)||5)-.05)return;
+  blindVotes[id]=!!up;
+  try{localStorage.setItem('sv_blind_votes',JSON.stringify(blindVotes));}catch(e){delete blindVotes[id];showToast('Не удалось сохранить голос',true);return;}
+  track.score=Math.round(Math.max(0,Math.min(10,Number(track.score)+(up ? 0.1 : -0.1)))*10)/10;
+  stopCurrentPlayback();saveTracks();renderFeed();renderTop();showToast('Голос учтён');
 }
 
 // ==========================================
