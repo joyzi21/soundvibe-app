@@ -293,13 +293,13 @@ body{background:#101014}
 .lb-row{padding:15px 12px;margin-bottom:10px}.lb-row:first-child{border-color:#7955c7;background:#241e32}
 .lb-score{color:#c6acff;font-variant-numeric:tabular-nums}.lb-name{font-size:15px}.lb-track{font-size:12px;color:#a7a3b2}
 .lb-avatar{flex-shrink:0}.lb-info{overflow-wrap:anywhere}
-.game-tabs{display:flex;gap:6px;margin-bottom:12px}.game-tabs button,.game-action{background:#30283e;border:1px solid #49405b;border-radius:10px;color:#e5dafa;padding:10px;font-size:12px;cursor:pointer}.game-tabs button{flex:1}.game-tabs .selected{background:#7955c7}.game-action:disabled{opacity:.4}.game-panel{background:#1b1b23;border:1px solid #34303f;border-radius:16px;padding:14px;margin-bottom:12px}.game-panel p{font-size:13px;color:#b4afbf;line-height:1.5;margin:10px 0}.game-panel h3{margin-bottom:8px}.game-panel button{margin:4px 0;width:100%}.stars{color:#c6acff;background:#30283e}</style>
+.game-tabs{display:flex;gap:6px;margin-bottom:12px}.game-tabs button,.game-action{background:#30283e;border:1px solid #49405b;border-radius:10px;color:#e5dafa;padding:10px;font-size:12px;cursor:pointer}.game-tabs button{flex:1}.game-tabs .selected{background:#7955c7}.game-action:disabled{opacity:.4}.game-panel{background:#1b1b23;border:1px solid #34303f;border-radius:16px;padding:14px;margin-bottom:12px}.game-panel p{font-size:13px;color:#b4afbf;line-height:1.5;margin:10px 0}.game-panel h3{margin-bottom:8px}.game-panel button{margin:4px 0;width:100%}.stars{color:#c6acff;background:#30283e}.game-panel input,.game-panel textarea{width:100%;box-sizing:border-box;background:#24212e;color:#eee;border:1px solid #49405b;border-radius:8px;padding:10px;margin:5px 0 12px;font:inherit}.game-panel a{display:block;color:#c6acff;padding:10px 0}.lb-row{cursor:pointer}</style>
 </head>
 <body>
 
 <div class="app">
   <div class="header">
-    <div class="logo">Sound<span>Vibe</span></div>
+    <div class="logo">Sound<span>Vibe</span></div><button class="game-action" onclick="switchScreen('profile',null)">Профиль</button>
     <button class="stars" style="border:0" onclick="switchScreen('wallet',null)">VIBE <span id="vibeBalance">0</span></button>
   </div>
 
@@ -372,7 +372,7 @@ body{background:#101014}
       <div class="game-tabs" id="chartTabs"><button data-days="1">День</button><button data-days="7">Неделя</button><button data-days="30">Месяц</button><button data-days="0" class="selected">Все</button></div><div id="topList"></div>
     </div>
 
-    <div class="screen" id="screen-battle"><h1 class="screen-heading">Blind Battle</h1><p class="screen-sub">Два звука. Один выбор.</p><div id="battleGame"></div></div><div class="screen" id="screen-wallet"><h1 class="screen-heading">VIBE</h1><div id="walletGame"></div></div>
+    <div class="screen" id="screen-battle"><h1 class="screen-heading">Blind Battle</h1><p class="screen-sub">Два звука. Один выбор.</p><div id="battleGame"></div></div><div class="screen" id="screen-profile"><h1 class="screen-heading">Личный кабинет</h1><div id="profileGame"></div></div><div class="screen" id="screen-artist"><h1 class="screen-heading">Артист</h1><div id="artistGame"></div></div><div class="screen" id="screen-wallet"><h1 class="screen-heading">VIBE</h1><div id="walletGame"></div></div>
   </div>
 
   <div class="nav">
@@ -397,7 +397,7 @@ body{background:#101014}
 
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=5"></script><script>
+<script src="app.js?v=6"></script><script>
 (function(){
 let g={balance:0,day:'',choice:null,log:[],rewarded:[]};try{g={...g,...JSON.parse(localStorage.getItem('sv_game_v1')||'{}')}}catch(e){}
 function save(){localStorage.setItem('sv_game_v1',JSON.stringify(g));document.getElementById('vibeBalance').textContent=g.balance}
@@ -418,6 +418,19 @@ function battle(){const root=document.getElementById('battleGame');root.replaceC
 const oldSwitch=switchScreen;switchScreen=function(name,b){stop();oldSwitch(name,b);if(name==='battle'){stopCurrentPlayback();battle()}if(name==='wallet')wallet();if(name==='top')renderTop()};
 const oldRate=rateTrack;rateTrack=function(id,up){const before=Object.prototype.hasOwnProperty.call(blindVotes,id);oldRate(id,up);if(!before&&Object.prototype.hasOwnProperty.call(blindVotes,id)&&!g.rewarded.includes(id)){g.rewarded.push(id);reward(2,'Голос в ленте')}};
 let days=0;const oldTop=renderTop;renderTop=function(){oldTop();const root=document.getElementById('topList');if(days){const all=tracks.filter(t=>String(t.id).startsWith('u_')||Object.prototype.hasOwnProperty.call(blindVotes,t.id)).sort((a,b)=>b.score-a.score);[...root.children].forEach((row,i)=>{const t=all[i];if(!t||!t.createdAt||Date.now()-t.createdAt>days*86400000)row.remove()});[...root.children].forEach((row,i)=>{const rank=row.querySelector('.lb-rank');rank.textContent=i+1;rank.className='lb-rank '+(['gold','silver','bronze'][i]||'')})}if(!root.children.length)root.append(el('p','Нет треков за этот период.','screen-sub'))};document.querySelectorAll('#chartTabs button').forEach(b=>b.onclick=()=>{days=Number(b.dataset.days);document.querySelectorAll('#chartTabs button').forEach(x=>x.classList.toggle('selected',x===b));renderTop()});save();renderTop();
+
+const fields=[['name','Имя артиста'],['bio','О себе'],['genre','Жанр'],['yandex','Яндекс Музыка'],['spotify','Spotify'],['instagram','Instagram'],['telegram','Telegram']];
+let profile={};try{profile=JSON.parse(localStorage.getItem('sv_profile')||'{}')}catch(e){}
+function safeLink(value){try{const u=new URL(value);return u.protocol==='https:'?u.href:null}catch(e){return null}}
+function editProfile(){const root=document.getElementById('profileGame');root.replaceChildren();const p=panel(root,'Моя карточка');const inputs={};for(const [k,label] of fields){p.append(el('p',label));const n=el(k==='bio'?'textarea':'input');n.value=profile[k]||'';n.placeholder=k==='name'?'Твой псевдоним':k==='bio'?'Расскажи о себе':k==='genre'?'Например, hip-hop':'https://...';n.maxLength=k==='bio'?500:250;inputs[k]=n;p.append(n)}p.append(btn('Сохранить',()=>{const next={};for(const [k] of fields){next[k]=inputs[k].value.trim();if(['yandex','spotify','instagram','telegram'].includes(k)&&next[k]&&!safeLink(next[k])){showToast('Укажи ссылку https://',true);return}}profile=next;localStorage.setItem('sv_profile',JSON.stringify(profile));showToast('Профиль сохранён')}),btn('Посмотреть карточку',()=>openArtist(null)))}
+function openArtist(t){switchScreen('artist',null);const root=document.getElementById('artistGame');root.replaceChildren();const own=!t||String(t.id).startsWith('u_');const data=own?profile:{name:t.artist,bio:'Вымышленный артист · тестовый профиль',genre:'Electronic'};const p=panel(root,data.name||(t&&t.artist)||'Мой профиль');p.append(el('p',data.genre||'Жанр не указан'),el('p',data.bio||'Описание пока не добавлено'));for(const [k,label] of fields.slice(3)){const href=safeLink(data[k]);if(href){const a=el('a',label+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';p.append(a)}}const q=panel(root,'Треки');tracks.filter(x=>own?String(x.id).startsWith('u_'):x.artist===t.artist).forEach(x=>q.append(el('p',x.title+' · '+x.duration+' сек')));root.append(btn('Назад',()=>switchScreen(own?'profile':'top',null)))}
+function seedDemo(){for(let i=0;i<3;i++){const id='demo_v6_'+i;let t=tracks.find(x=>x.id===id);if(!t){t={id,artist:['MONO','NOVA','KIRA'][i],title:['Pulse','Neon','Afterglow'][i],duration:8,score:5,createdAt:Date.now()-i*60000,avatar:''};tracks.push(t)}t.audioUrl=makeSample(i%2)}saveTracks();renderFeed();renderTop()}
+function leagueCards(){const root=document.getElementById('battleGame');const wrap=el('div');for(const [name,fee] of [['RISING LEAGUE',150],['ELITE LEAGUE',300]]){const p=panel(wrap,name);p.append(el('p','Ежедневный турнир · 20:00 МСК · 16 участников'),el('p','Взнос '+fee+' VIBE · фонд '+fee*16+' VIBE'),el('p','Победителю '+fee*8+' VIBE · проект правил'),btn('Регистрация скоро',()=>{},true))}root.prepend(wrap)}
+const originalBattle=battle;battle=function(){originalBattle();leagueCards()};
+const profileSwitch=switchScreen;switchScreen=function(name,b){stopCurrentPlayback();profileSwitch(name,b);if(name==='profile')editProfile()};
+const profileTop=renderTop;renderTop=function(){profileTop();const rows=document.querySelectorAll('#topList .lb-row');for(const row of rows){const name=row.querySelector('.lb-name')?.textContent,title=row.querySelector('.lb-track')?.textContent;const t=tracks.find(x=>x.artist===name&&x.title===title);if(t){row.tabIndex=0;row.setAttribute('role','button');row.onclick=()=>openArtist(t);row.onkeydown=e=>{if(e.key==='Enter')openArtist(t)}}}};
+seedDemo();
+
 })();</script>
 </body>
 </html>
