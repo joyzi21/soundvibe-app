@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SoundVibe</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  /* === БАЗА === */
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: -apple-system, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f14; color: #fff;
+    height: 100vh; overflow: hidden;
+  }
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* === ХЕДЕР === */
+  .header {
+    padding: 14px 16px 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: #7c4dff; }
+  .stars {
+    background: rgba(255,215,0,.12); color: #ffd700;
+    padding: 4px 10px; border-radius: 8px;
+    font-size: 12px; font-weight: 700;
+  }
+
+  /* === КОНТЕНТ === */
+  .content { flex: 1; overflow-y: auto; padding: 0 14px 90px; }
+  .content::-webkit-scrollbar { display: none; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* === КАРТОЧКА ТРЕКА === */
+  .track-card {
+    background: #16161d;
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid #1f1f28;
+  }
+  .track-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: linear-gradient(135deg, #7c4dff, #ff4d8f);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; flex-shrink: 0;
+  }
+  .avatar.green { background: linear-gradient(135deg, #00c878, #00b4ff); }
+  .avatar.orange { background: linear-gradient(135deg, #ff4d8f, #ffb84d); }
+  .avatar.blue { background: linear-gradient(135deg, #7c4dff, #00b4ff); }
+
+  .track-meta { flex: 1; min-width: 0; }
+  .track-artist { font-size: 13px; font-weight: 600; }
+  .track-title { font-size: 11px; color: #8a8a95; margin-top: 2px; }
+
+  /* === ПЛЕЕР === */
+  .player { display: flex; align-items: center; gap: 10px; }
+  .play-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #7c4dff;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(124,77,255,.4);
+  }
+  .play-btn svg { width: 18px; height: 18px; fill: #fff; margin-left: 2px; }
+  .waveform {
+    flex: 1; height: 32px;
+    display: flex; align-items: center; gap: 2px;
+  }
+  .waveform span {
+    flex: 1; background: #2a2a35;
+    border-radius: 2px; min-height: 4px;
+  }
+  .waveform span.played { background: #7c4dff; }
+
+  /* === КНОПКИ ОЦЕНКИ === */
+  .rate-row { display: flex; gap: 8px; margin-top: 12px; }
+  .rate-btn {
+    flex: 1; padding: 10px;
+    border-radius: 12px; border: none;
+    font-size: 13px; font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s;
+  }
+  .rate-btn:active { transform: scale(.96); }
+  .rate-up { background: rgba(0,200,120,.12); color: #00c878; }
+  .rate-down { background: rgba(255,80,80,.12); color: #ff5050; }
+
+  /* === ЗАГРУЗКА === */
+  .upload-box { padding: 10px 0; }
+  .dropzone {
+    border: 2px dashed #2a2a35;
+    border-radius: 18px;
+    padding: 40px 20px;
+    text-align: center;
+    background: #16161d;
+    margin-bottom: 16px;
+  }
+  .dropzone-icon { font-size: 36px; margin-bottom: 10px; }
+  .dropzone-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .dropzone-sub { font-size: 12px; color: #6c6c78; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; color: #8a8a95; margin-bottom: 6px; font-weight: 600; }
+  .field input {
+    width: 100%; padding: 12px 14px;
+    border-radius: 12px; border: 1px solid #2a2a35;
+    background: #16161d; color: #fff;
+    font-size: 14px; font-family: inherit;
+  }
+  .primary-btn {
+    width: 100%; padding: 16px;
+    border-radius: 14px; border: none;
+    background: linear-gradient(135deg, #7c4dff, #ff4d8f);
+    color: #fff; font-size: 15px; font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(124,77,255,.35);
+  }
+
+  /* === РЕЙТИНГ === */
+  .lb-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; background: #16161d;
+    border-radius: 14px; margin-bottom: 8px;
+  }
+  .lb-rank { width: 24px; text-align: center; font-size: 16px; font-weight: 800; color: #6c6c78; }
+  .lb-rank.gold { color: #ffd700; }
+  .lb-rank.silver { color: #c0c0c0; }
+  .lb-rank.bronze { color: #cd7f32; }
+  .lb-avatar {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(135deg, #7c4dff, #ff4d8f);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+  }
+  .lb-info { flex: 1; min-width: 0; }
+  .lb-name { font-size: 13px; font-weight: 600; }
+  .lb-track { font-size: 11px; color: #6c6c78; }
+  .lb-score { font-size: 15px; font-weight: 700; color: #00c878; }
+
+  /* === БАТТЛ === */
+  .battle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .battle-card {
+    background: #16161d; border-radius: 18px; padding: 16px;
+    text-align: center; border: 2px solid transparent;
+    cursor: pointer;
+  }
+  .battle-card.left { border-color: #7c4dff; }
+  .battle-card.right { border-color: #ff4d8f; }
+  .battle-avatar {
+    width: 64px; height: 64px; border-radius: 18px;
+    background: linear-gradient(135deg, #7c4dff, #ff4d8f);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 22px; margin: 0 auto 10px;
+  }
+  .battle-card.right .battle-avatar { background: linear-gradient(135deg, #00c878, #00b4ff); }
+  .battle-artist { font-size: 13px; font-weight: 700; }
+  .battle-track { font-size: 11px; color: #6c6c78; margin-top: 2px; }
+  .battle-vote {
+    width: 100%; padding: 10px; border-radius: 12px; border: none;
+    font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 12px;
+  }
+  .battle-card.left .battle-vote { background: #7c4dff; color: #fff; }
+  .battle-card.right .battle-vote { background: #ff4d8f; color: #fff; }
+  .battle-vs {
+    text-align: center; color: #6c6c78; font-size: 12px; font-weight: 800;
+    margin: 8px 0;
+  }
+
+  /* === НИЖНЕЕ МЕНЮ === */
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    display: flex; justify-content: space-around;
+    padding: 8px 0 20px;
+    background: linear-gradient(to top, #0f0f14 70%, transparent);
+    border-top: 1px solid #1a1a22;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 10px; color: #6c6c78; cursor: pointer;
+    padding: 4px 14px;
+    background: none; border: none;
+  }
+  .nav-item.active { color: #7c4dff; }
+  .nav-item svg { width: 22px; height: 22px; fill: currentColor; }
+
+  /* === ТОСТ === */
+  .toast {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+    background: #7c4dff; color: #fff;
+    padding: 10px 20px; border-radius: 12px;
+    font-size: 13px; font-weight: 600;
+    opacity: 0; transition: opacity .3s;
+    pointer-events: none; z-index: 100;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="logo">Sound<span>Vibe</span></div>
+    <div class="stars">⭐ 120</div>
+  </div>
+
+  <div class="content">
+
+    <!-- ЭКРАН: ЛЕНТА -->
+    <div class="screen active" id="screen-feed">
+      <div class="track-card">
+        <div class="track-top">
+          <div class="avatar">A</div>
+          <div class="track-meta">
+            <div class="track-artist">Alex M.</div>
+            <div class="track-title">Midnight Loop · 14 сек</div>
+          </div>
+        </div>
+        <div class="player">
+          <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          <div class="waveform">
+            <span style="height:20%"></span><span style="height:60%"></span>
+            <span style="height:40%"></span><span style="height:80%"></span>
+            <span class="played" style="height:50%"></span><span class="played" style="height:90%"></span>
+            <span class="played" style="height:35%"></span><span class="played" style="height:70%"></span>
+            <span style="height:45%"></span><span style="height:65%"></span>
+            <span style="height:30%"></span><span style="height:75%"></span>
+            <span style="height:55%"></span><span style="height:85%"></span>
+            <span style="height:40%"></span><span style="height:60%"></span>
+          </div>
+        </div>
+        <div class="rate-row">
+          <button class="rate-btn rate-up">🔥 9.4</button>
+          <button class="rate-btn rate-down">💤 0.8</button>
+        </div>
+      </div>
+
+      <div class="track-card">
+        <div class="track-top">
+          <div class="avatar green">K</div>
+          <div class="track-meta">
+            <div class="track-artist">Kira.Sound</div>
+            <div class="track-title">Bass Drop · 15 сек</div>
+          </div>
+        </div>
+        <div class="player">
+          <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          <div class="waveform">
+            <span style="height:35%"></span><span style="height:70%"></span>
+            <span style="height:90%"></span><span style="height:50%"></span>
+            <span style="height:80%"></span><span style="height:45%"></span>
+            <span style="height:95%"></span><span style="height:60%"></span>
+            <span style="height:40%"></span><span style="height:75%"></span>
+            <span style="height:55%"></span><span style="height:85%"></span>
+            <span style="height:30%"></span><span style="height:65%"></span>
+          </div>
+        </div>
+        <div class="rate-row">
+          <button class="rate-btn rate-up">🔥 8.8</button>
+          <button class="rate-btn rate-down">💤 1.1</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЭКРАН: ЗАГРУЗКА -->
+    <div class="screen" id="screen-upload">
+      <div class="upload-box">
+        <div class="dropzone">
+          <div class="dropzone-icon">🎵</div>
+          <div class="dropzone-title">Выбрать аудиофайл</div>
+          <div class="dropzone-sub">MP3, WAV · до 15 секунд</div>
+        </div>
+        <div class="field">
+          <label>Название трека</label>
+          <input type="text" placeholder="Например: Midnight Loop">
+        </div>
+        <button class="primary-btn" onclick="showToast('Трек отправлен на модерацию (демо)')">
+          Опубликовать
+        </button>
+      </div>
+    </div>
+
+    <!-- ЭКРАН: РЕЙТИНГ -->
+    <div class="screen" id="screen-top">
+      <div class="lb-row">
+        <div class="lb-rank gold">1</div>
+        <div class="lb-avatar">A</div>
+        <div class="lb-info">
+          <div class="lb-name">Alex M.</div>
+          <div class="lb-track">Midnight Loop</div>
+        </div>
+        <div class="lb-score">9.4</div>
+      </div>
+      <div class="lb-row">
+        <div class="lb-rank silver">2</div>
+        <div class="lb-avatar green">K</div>
+        <div class="lb-info">
+          <div class="lb-name">Kira.Sound</div>
+          <div class="lb-track">Bass Drop</div>
+        </div>
+        <div class="lb-score">8.8</div>
+      </div>
+      <div class="lb-row">
+        <div class="lb-rank bronze">3</div>
+        <div class="lb-avatar orange">M</div>
+        <div class="lb-info">
+          <div class="lb-name">Mono</div>
+          <div class="lb-track">Lo-fi Rain</div>
+        </div>
+        <div class="lb-score">8.5</div>
+      </div>
+    </div>
+
+    <!-- ЭКРАН: БАТТЛ -->
+    <div class="screen" id="screen-battle">
+      <div class="battle-vs">КТО КРУЧЕ?</div>
+      <div class="battle-grid">
+        <div class="battle-card left" onclick="showToast('Голос за Alex M. учтён')">
+          <div class="battle-avatar">A</div>
+          <div class="battle-artist">Alex M.</div>
+          <div class="battle-track">Midnight Loop</div>
+          <button class="battle-vote">Голосовать</button>
+        </div>
+        <div class="battle-card right" onclick="showToast('Голос за Kira.Sound учтён')">
+          <div class="battle-avatar">K</div>
+          <div class="battle-artist">Kira.Sound</div>
+          <div class="battle-track">Bass Drop</div>
+          <button class="battle-vote">Голосовать</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- НИЖНЕЕ МЕНЮ -->
+  <div class="nav">
+    <button class="nav-item active" onclick="switchScreen('feed', this)">
+      <svg viewBox="0 0 24 24"><path d="M3 13h2v7H3zm4-6h2v13H7zm4-4h2v17h-2zm4 6h2v11h-2zm4-3h2v14h-2z"/></svg>
+      Лента
+    </button>
+    <button class="nav-item" onclick="switchScreen('upload', this)">
+      <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>
+      Залить
+    </button>
+    <button class="nav-item" onclick="switchScreen('top', this)">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>
+      Топ
+    </button>
+    <button class="nav-item" onclick="switchScreen('battle', this)">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>
+      Баттл
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Инициализация Telegram WebApp
+  const tg = window.Telegram.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+
+  // Переключение экранов
+  function switchScreen(name, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // Haptic feedback в Telegram (если доступно)
+    if (tg && tg.HapticFeedback) {
+      tg.HapticFeedback.selectionChanged();
+    }
+  }
+
+  // Тост-уведомление
+  let toastTimer;
+  function showToast(text) {
+    const el = document.getElementById('toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+
+    if (tg && tg.HapticFeedback) {
+      tg.HapticFeedback.notificationOccurred('success');
+    }
+  }
+</script>
+</body>
+</html>
