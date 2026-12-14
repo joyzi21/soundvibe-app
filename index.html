@@ -397,7 +397,7 @@ body{background:#101014}
 
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=7"></script><script>
+<script src="app.js?v=8"></script><script>
 (function(){
 let g={balance:0,day:'',choice:null,log:[],rewarded:[]};try{g={...g,...JSON.parse(localStorage.getItem('sv_game_v1')||'{}')}}catch(e){}
 function save(){localStorage.setItem('sv_game_v1',JSON.stringify(g));document.getElementById('vibeBalance').textContent=g.balance}
@@ -428,7 +428,7 @@ function seedDemo(){for(let i=0;i<3;i++){const id='demo_v6_'+i;let t=tracks.find
 function leagueCards(){const root=document.getElementById('battleGame');const wrap=el('div');for(const [name,fee] of [['RISING LEAGUE',150],['ELITE LEAGUE',300]]){const p=panel(wrap,name);p.append(el('p','Ежедневный турнир · 20:00 МСК · 16 участников'),el('p','Взнос '+fee+' VIBE · фонд '+fee*16+' VIBE'),el('p','Победителю '+fee*8+' VIBE · проект правил'),btn('Регистрация скоро',()=>{},true))}root.prepend(wrap)}
 const originalBattle=battle;battle=function(){originalBattle();leagueCards()};
 const profileSwitch=switchScreen;switchScreen=function(name,b){stopCurrentPlayback();profileSwitch(name,b);if(name==='profile')editProfile()};
-const profileTop=renderTop;renderTop=function(){profileTop();const rows=document.querySelectorAll('#topList .lb-row');for(const row of rows){const name=row.querySelector('.lb-name')?.textContent,title=row.querySelector('.lb-track')?.textContent;const t=tracks.find(x=>x.artist===name&&x.title===title);if(t){row.tabIndex=0;row.setAttribute('role','button');row.onclick=()=>openArtist(t);row.onkeydown=e=>{if(e.key==='Enter')openArtist(t)}}}};
+document.getElementById('topList').addEventListener('click',e=>{const row=e.target.closest('.lb-row');if(!row)return;const name=row.querySelector('.lb-name')?.textContent;const t=tracks.find(x=>x.artist===name);if(t)openArtist(t)});
 seedDemo();
 
 })();</script>
