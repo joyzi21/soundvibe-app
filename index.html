@@ -293,14 +293,14 @@ body{background:#101014}
 .lb-row{padding:15px 12px;margin-bottom:10px}.lb-row:first-child{border-color:#7955c7;background:#241e32}
 .lb-score{color:#c6acff;font-variant-numeric:tabular-nums}.lb-name{font-size:15px}.lb-track{font-size:12px;color:#a7a3b2}
 .lb-avatar{flex-shrink:0}.lb-info{overflow-wrap:anywhere}
-</style>
+.game-tabs{display:flex;gap:6px;margin-bottom:12px}.game-tabs button,.game-action{background:#30283e;border:1px solid #49405b;border-radius:10px;color:#e5dafa;padding:10px;font-size:12px;cursor:pointer}.game-tabs button{flex:1}.game-tabs .selected{background:#7955c7}.game-action:disabled{opacity:.4}.game-panel{background:#1b1b23;border:1px solid #34303f;border-radius:16px;padding:14px;margin-bottom:12px}.game-panel p{font-size:13px;color:#b4afbf;line-height:1.5;margin:10px 0}.game-panel h3{margin-bottom:8px}.game-panel button{margin:4px 0;width:100%}.stars{color:#c6acff;background:#30283e}</style>
 </head>
 <body>
 
 <div class="app">
   <div class="header">
     <div class="logo">Sound<span>Vibe</span></div>
-    <div class="stars">⭐ 120</div>
+    <button class="stars" style="border:0" onclick="switchScreen('wallet',null)">VIBE <span id="vibeBalance">0</span></button>
   </div>
 
   <div class="content">
@@ -369,26 +369,10 @@ body{background:#101014}
 
     <div class="screen" id="screen-top">
       <h1 class="screen-heading">Топ</h1><p class="screen-sub">Музыкальный чарт · общий рейтинг</p>
-      <div id="topList"></div>
+      <div class="game-tabs" id="chartTabs"><button data-days="1">День</button><button data-days="7">Неделя</button><button data-days="30">Месяц</button><button data-days="0" class="selected">Все</button></div><div id="topList"></div>
     </div>
 
-    <div class="screen" id="screen-battle">
-      <div class="battle-vs">КТО КРУЧЕ?</div>
-      <div class="battle-grid">
-        <div class="battle-card left" onclick="showToast('Голос за Alex M. учтён')">
-          <div class="battle-avatar">A</div>
-          <div class="battle-artist">Alex M.</div>
-          <div class="battle-track">Midnight Loop</div>
-          <button class="battle-vote">Голосовать</button>
-        </div>
-        <div class="battle-card right" onclick="showToast('Голос за Kira.Sound учтён')">
-          <div class="battle-avatar">K</div>
-          <div class="battle-artist">Kira.Sound</div>
-          <div class="battle-track">Bass Drop</div>
-          <button class="battle-vote">Голосовать</button>
-        </div>
-      </div>
-    </div>
+    <div class="screen" id="screen-battle"><h1 class="screen-heading">Blind Battle</h1><p class="screen-sub">Два звука. Один выбор.</p><div id="battleGame"></div></div><div class="screen" id="screen-wallet"><h1 class="screen-heading">VIBE</h1><div id="walletGame"></div></div>
   </div>
 
   <div class="nav">
@@ -413,6 +397,23 @@ body{background:#101014}
 
 <div class="toast" id="toast"></div>
 
-<script src="app.js"></script>
+<script src="app.js?v=4"></script><script>
+(function(){
+let g={balance:0,day:'',choice:null,log:[],rewarded:[]};try{g={...g,...JSON.parse(localStorage.getItem('sv_game_v1')||'{}')}}catch(e){}
+function save(){localStorage.setItem('sv_game_v1',JSON.stringify(g));document.getElementById('vibeBalance').textContent=g.balance}
+function reward(n,label){g.balance+=n;g.log.unshift('+'+n+' VIBE · '+label);save()}
+function el(tag,txt,cls){const n=document.createElement(tag);n.textContent=txt||'';if(cls)n.className=cls;return n}
+function btn(txt,fn,disabled){const n=el('button',txt,'game-action');n.onclick=fn;n.disabled=!!disabled;return n}
+function panel(root,title){const p=el('div','','game-panel');p.append(el('h3',title));root.append(p);return p}
+function wallet(){const root=document.getElementById('walletGame');root.replaceChildren();const p=panel(root,g.balance+' VIBE');const day=new Date().toLocaleDateString();p.append(el('p','Локальные игровые баллы, без денежной стоимости.'),btn('Бонус дня +10',()=>{if(g.day===day)return;g.day=day;reward(10,'Бонус дня');wallet()},g.day===day));const q=panel(root,'История');g.log.slice(0,20).forEach(t=>q.append(el('p',t)));panel(root,'Будущие услуги').append(el('p','Продвижение 200 VIBE · Аналитика 300 VIBE. Покупки пока отключены.'))}
+let ctx=null,timer=null,heard=[0,0];
+function stop(){clearInterval(timer);if(ctx){ctx.close().catch(()=>{});ctx=null}}
+function sample(i){stop();const c=new (window.AudioContext||window.webkitAudioContext)();ctx=c;const sr=c.sampleRate,b=c.createBuffer(1,sr*8,sr),d=b.getChannelData(0);for(let j=0;j<d.length;j++){const t=j/sr,beat=t%(i ? 0.375 : 0.5),f=(i?[220,262,330,294]:[131,165,196,147])[Math.floor(t*2)%4];d[j]=.22*Math.sin(2*Math.PI*f*t)*Math.exp(-beat*5)+.2*Math.sin(2*Math.PI*55*beat)*Math.exp(-beat*20)}const src=c.createBufferSource();src.buffer=b;src.connect(c.destination);c.resume().then(()=>{if(ctx!==c)return;src.start();const start=c.currentTime;timer=setInterval(()=>{heard[i]=Math.max(heard[i],c.currentTime-start);refresh();if(heard[i]>=8)stop()},100)}).catch(()=>stop())}
+function refresh(){for(let i=0;i<2;i++){const n=document.getElementById('bs'+i);if(n)n.textContent=heard[i]>=5?'Прослушано':Math.floor(heard[i])+' / 5 сек';const v=document.getElementById('bv'+i);if(v)v.disabled=g.choice!==null||heard.some(x=>x<5)}}
+function battle(){const root=document.getElementById('battleGame');root.replaceChildren();const p=panel(root,'Тестовый батл 01');p.append(el('p','Два синтезированных демофрагмента. Послушай каждый 5 секунд.'));const grid=el('div','','battle-grid');p.append(grid);for(let i=0;i<2;i++){const q=panel(grid,g.choice===null?'Трек '+['A','B'][i]:['Pulse','Neon'][i]);q.append(btn('▶ Слушать',()=>sample(i)));const n=el('p','');n.id='bs'+i;q.append(n);const v=btn('Выбрать '+['A','B'][i],()=>{if(g.choice!==null||heard.some(x=>x<5))return;g.choice=i;stop();reward(5,'Батл');battle()});v.id='bv'+i;q.append(v)}p.append(el('p',g.choice===null?'Награда +5 VIBE':'Твой выбор: '+['Pulse','Neon'][g.choice]+' · +5 VIBE. Общего результата пока нет.'));refresh()}
+const oldSwitch=switchScreen;switchScreen=function(name,b){stop();oldSwitch(name,b);if(name==='battle'){stopCurrentPlayback();battle()}if(name==='wallet')wallet();if(name==='top')renderTop()};
+const oldRate=rateTrack;rateTrack=function(id,up){const before=Object.prototype.hasOwnProperty.call(blindVotes,id);oldRate(id,up);if(!before&&Object.prototype.hasOwnProperty.call(blindVotes,id)&&!g.rewarded.includes(id)){g.rewarded.push(id);reward(2,'Голос в ленте')}};
+let days=0;const oldTop=renderTop;renderTop=function(){oldTop();const root=document.getElementById('topList');if(days){const all=tracks.filter(t=>String(t.id).startsWith('u_')||Object.prototype.hasOwnProperty.call(blindVotes,t.id)).sort((a,b)=>b.score-a.score);[...root.children].forEach((row,i)=>{const t=all[i];if(!t||!t.createdAt||Date.now()-t.createdAt>days*86400000)row.remove()});[...root.children].forEach((row,i)=>{const rank=row.querySelector('.lb-rank');rank.textContent=i+1;rank.className='lb-rank '+(['gold','silver','bronze'][i]||'')})}if(!root.children.length)root.append(el('p','Нет треков за этот период.','screen-sub'))};document.querySelectorAll('#chartTabs button').forEach(b=>b.onclick=()=>{days=Number(b.dataset.days);document.querySelectorAll('#chartTabs button').forEach(x=>x.classList.toggle('selected',x===b));renderTop()});save();renderTop();
+})();</script>
 </body>
 </html>
