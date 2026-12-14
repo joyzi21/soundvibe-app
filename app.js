@@ -609,7 +609,7 @@ async function handleFile(file) {
     currentDuration = audio.duration;
 
     trimStart = 0;
-    trimEnd = Math.min(15, currentDuration);
+    trimEnd = Math.min(30, currentDuration);
 
     document.getElementById('fileName').textContent = file.name;
 
@@ -677,7 +677,7 @@ function setupTrimmer() {
     let end = (Number(rangeEnd.value) / 1000) * currentDuration;
 
     const minLength = Math.min(0.5, currentDuration);
-    const maxLength = Math.min(15, currentDuration);
+    const maxLength = Math.min(30, currentDuration);
 
     start = Math.max(0, Math.min(start, currentDuration - minLength));
 
@@ -705,7 +705,7 @@ function setupTrimmer() {
     let end = (Number(rangeEnd.value) / 1000) * currentDuration;
 
     const minLength = Math.min(0.5, currentDuration);
-    const maxLength = Math.min(15, currentDuration);
+    const maxLength = Math.min(30, currentDuration);
 
     end = Math.max(minLength, Math.min(end, currentDuration));
 
