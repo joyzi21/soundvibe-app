@@ -266,6 +266,33 @@
   }
   .toast.show { opacity: 1; }
   .toast.error { background: #ff4d4d; }
+ 
+/* Studio visual refresh */
+body{background:#101014}
+.app{background-color:#101014;background-image:linear-gradient(135deg,#ffffff06 0%,transparent 48%,#00000045 52%,transparent 100%);background-size:46px 46px}
+.header{padding:22px 20px 17px;border-bottom:1px solid #6946a3;margin:0 16px 18px;padding-left:4px;padding-right:4px}
+.logo{font-size:25px;letter-spacing:1px;text-transform:uppercase}.logo span{color:#b99aff}
+.content{padding:0 20px 100px}
+.screen-heading{font-size:28px;letter-spacing:-.7px;margin:0 0 5px;font-weight:800}
+.screen-sub{font-size:13px;color:#a7a3b2;margin-bottom:18px}
+.track-card,.file-info,.trimmer,.dropzone,.lb-row,.field input,.battle-card{background:#1b1b23;border:1px solid #30303b;border-radius:16px}
+.track-card{padding:15px;margin-bottom:14px}
+.avatar,.avatar.green,.avatar.orange,.avatar.blue,.lb-avatar,.battle-avatar{background:#39304c;color:#c6acff}
+.track-artist{font-size:16px;color:#f4f2f8}.track-title{font-size:13px;color:#a7a3b2}
+.play-btn{width:38px;height:38px;background:#7955c7;box-shadow:none}
+.waveform{gap:4px;height:38px}.waveform span{background:#45434f}.waveform span.played,.wave-preview span.in-range{background:#b99aff}
+.rate-row{border-top:1px solid #30303b;padding-top:9px;justify-content:flex-start}
+.rate-btn{flex:0 1 90px;background:transparent;color:#c5bdcf;text-align:left;padding:7px 4px}
+.rate-btn:active{background:#39304c}
+.primary-btn,.trim-apply,.range-fill{background:#7955c7;box-shadow:none}
+.trimmer-range{color:#c6acff}.field label{color:#b4afbf}
+.nav{background:#15151c;border-top:1px solid #34303f;padding:12px 0 max(16px,env(safe-area-inset-bottom))}
+.nav-item{flex:1;position:relative;color:#a6a3b2;font-size:11px;gap:5px;padding:3px 0}
+.nav-item.active{color:#b99aff}.nav-item.active:before{content:'';position:absolute;top:-12px;width:24px;height:2px;background:#b99aff;border-radius:2px;box-shadow:0 0 10px #7955c7}
+.nav-item svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lb-row{padding:15px 12px;margin-bottom:10px}.lb-row:first-child{border-color:#7955c7;background:#241e32}
+.lb-score{color:#c6acff;font-variant-numeric:tabular-nums}.lb-name{font-size:15px}.lb-track{font-size:12px;color:#a7a3b2}
+.lb-avatar{flex-shrink:0}.lb-info{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -278,10 +305,12 @@
 
   <div class="content">
     <div class="screen active" id="screen-feed">
+      <h1 class="screen-heading">Лента</h1><p class="screen-sub">Открой новый звук</p>
       <div id="feedList"></div>
     </div>
 
     <div class="screen" id="screen-upload">
+      <h1 class="screen-heading">Загрузка</h1><p class="screen-sub">Поделись своим звуком</p>
       <div class="upload-box">
         <label class="dropzone" id="dropzone" for="fileInput">
           <div class="dropzone-icon">🎵</div>
@@ -339,6 +368,7 @@
     </div>
 
     <div class="screen" id="screen-top">
+      <h1 class="screen-heading">Топ</h1><p class="screen-sub">Музыкальный чарт · общий рейтинг</p>
       <div id="topList"></div>
     </div>
 
@@ -363,19 +393,19 @@
 
   <div class="nav">
     <button class="nav-item active" onclick="switchScreen('feed', this)">
-      <svg viewBox="0 0 24 24"><path d="M3 13h2v7H3zm4-6h2v13H7zm4-4h2v17h-2zm4 6h2v11h-2zm4-3h2v14h-2z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h2l3-9 4 18 4-18 3 9h4"/></svg>
       Лента
     </button>
     <button class="nav-item" onclick="switchScreen('upload', this)">
-      <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>
-      Залить
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8m-4-4h8"/></svg>
+      Загрузить
     </button>
     <button class="nav-item" onclick="switchScreen('top', this)">
-      <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/></svg>
       Топ
     </button>
     <button class="nav-item" onclick="switchScreen('battle', this)">
-      <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M21 3 3 21M3 3v6m0-6h6m12 0v6m0-6h-6"/></svg>
       Баттл
     </button>
   </div>
